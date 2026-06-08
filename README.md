@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PDF Edit Pro
 
-## Getting Started
+PDF Edit Pro is a high-performance, client-side PDF modification and OCR editing suite built with React and Vite. It enables direct, high-precision text editing, OCR extraction, and page manipulation completely in the browser, ensuring 100% privacy and security with zero server dependencies.
 
-First, run the development server:
+---
 
+## 🚀 Key Features
+
+*   **Native Content Stream Modification (Method 1)**: Surgical editing of original PDF content streams. It parses low-level `BT...ET` text blocks, tokenizes stream bytes, and replaces or deletes specific `Tj`/`TJ` text operators while preserving original fonts and searchability.
+*   **Intelligent Layout Reconstruction (Method 3)**: Universally edits text with custom glyph mappings, subsetted fonts, or complex layout structures. It visually masks the original text using page-aligned background color rectangles and overlays the modified text cleanly on top.
+*   **Browser-Based OCR (Method 2)**: Runs local WebAssembly OCR engines to detect text layers in scanned images or documents. Generates transparent searchable text overlays to maintain select/copy/paste functionality.
+*   **Dynamic Interactive Workspace**: Rich drag-and-drop mechanics, multi-handle resizing, and real-time properties inspector for editing fonts, sizing, colors, and content.
+*   **Page Manipulation**: Insert blank pages, rotate layout directions, rearrange page orders, and preview thumbnail pages in real-time.
+
+---
+
+## 🛠️ Technology Stack
+
+*   **Frontend Core**: React 19, Vite 8, Tailwind CSS, Framer Motion
+*   **PDF Parsing & Stream Editing**: `pdf-lib` (low-level PDF content streams, objects, and raw streams)
+*   **PDF Rendering & Coordinate Mapping**: `pdfjs-dist` (document viewport translation and text-layer projection)
+*   **Client-Side OCR**: `tesseract.js` (WebAssembly-compiled OCR runtime)
+*   **Icons**: Lucide React
+
+---
+
+## 📦 Getting Started
+
+### 1. Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Run the Development Server
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Build for Production
+```bash
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 📐 Editing Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```
+                 [ Upload PDF Document ]
+                            |
+           +----------------+----------------+
+           |                                 |
+    [ Scanned / Image ]             [ Vector / Text ]
+           |                                 |
+     ( OCR Engine )                 ( Content Stream Parser )
+           |                                 |
+           |                          Has Stream Refs?
+           |                         /                \
+           |                       Yes                 No
+           |                       /                    \
+   [ OCR Editable ]     [ Directly Editable ]   [ Reconstructed ]
+  (Overlay & Search)    (Stream Substitution)    (Mask & Redraw)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔒 Security & Privacy
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Since PDF Edit Pro processes all operations—tokenization, decompression, OCR transcription, rendering, and rebuilding—entirely inside the browser client sandbox, **no files are uploaded to any external server**. All document data remains strictly local to the user's environment.
